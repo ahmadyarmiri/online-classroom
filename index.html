@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17324d">
+<title>تخته هوشمند کلاس | پایه اول تا ششم</title>
+<style>
+:root{--navy:#17324d;--blue:#2474b5;--paper:#fff;--bg:#edf2f7;--line:#d7e0e8;--ink:#17212b;--muted:#64748b;--green:#16865b;--red:#c43c45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:bold;font-size:17px}.status{font-size:12px;color:#d9e7f5}
+.top-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+button,select,input{font:inherit}button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:8px 10px;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:white}button.active{background:#e3f1ff;border-color:#6ba8dc;color:#124b78}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{border:1px solid var(--line);border-radius:8px;padding:8px;background:white;max-width:100%}
+.layout{display:grid;grid-template-columns:255px minmax(0,1fr);gap:10px;padding:10px;min-height:calc(100vh - 60px)}
+aside{background:white;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto;max-height:calc(100vh - 80px)}
+main{min-width:0;display:flex;flex-direction:column;gap:9px}
+h3{font-size:14px;margin:7px 0 9px;color:var(--navy)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tools button{padding:9px 3px;font-size:12px}
+.group{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:9px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.small{font-size:11px;color:var(--muted);line-height:1.7}.color{height:34px;padding:3px;width:100%}
+#boardWrap{background:#dbe4ec;border:1px solid #c8d4df;border-radius:12px;padding:8px;flex:1;min-height:58vh;display:flex;flex-direction:column}
+.boardbar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:0 0 7px}
+#board{background:white;width:100%;height:100%;min-height:55vh;border-radius:7px;touch-action:none;box-shadow:0 1px 4px #0001}
+#boardText{position:absolute;display:none;z-index:4;border:2px solid var(--blue);padding:5px;min-width:100px;background:#fff}
+#media{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}
+.person{background:#15283a;color:white;border-radius:9px;overflow:hidden;min-height:105px;position:relative}
+.person video{width:100%;height:100px;object-fit:cover;background:#26394a}.person .name{font-size:11px;padding:5px}
+.person .tag{position:absolute;top:5px;right:5px;background:#0009;padding:3px 6px;border-radius:5px;font-size:10px}
+#participants{background:white;border:1px solid var(--line);border-radius:12px;padding:9px}
+#participantList{display:flex;gap:5px;flex-wrap:wrap}.pill{background:#edf4fa;border-radius:20px;padding:5px 9px;font-size:11px}
+.notice{background:#fff6dc;border:1px solid #efd58b;padding:9px;border-radius:9px;font-size:12px;line-height:1.8}
+.danger{background:#fff0f0;border-color:#efc1c1}
+.tabs{display:flex;gap:5px;overflow:auto;padding:2px 0}.tabs button{white-space:nowrap;font-size:12px}
+#toast{position:fixed;bottom:15px;left:15px;background:#17324d;color:#fff;padding:10px 14px;border-radius:9px;display:none;z-index:20;max-width:90vw}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{max-height:none;order:2}#boardWrap{min-height:58vh}#board{min-height:55vh}}
+@media(max-width:480px){header{align-items:flex-start}.brand{width:100%}.top-actions button{font-size:11px;padding:7px}.tools{grid-template-columns:repeat(4,1fr)}#boardWrap{padding:5px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">🧑‍🏫 تخته هوشمند کلاس | پایه اول تا ششم</div><div class="status" id="connectionStatus">حالت آفلاین؛ برای کلاس آنلاین، سرور کلاس باید راه‌اندازی شود.</div></div>
+ <div class="top-actions">
+  <input id="roomName" placeholder="نام اتاق" value="kelas-ahmad" style="width:125px">
+  <input id="userName" placeholder="نام شما" style="width:110px">
+  <button class="primary" id="joinBtn">ورود به کلاس آنلاین</button>
+  <button id="leaveBtn" disabled>خروج</button>
+ </div>
+</header>
+<div class="layout">
+<aside>
+ <div class="group">
+  <h3>ابزارهای تخته</h3>
+  <div class="tools">
+   <button data-tool="pen" class="active">✏️ قلم</button><button data-tool="highlighter">🖍 نشانگر</button><button data-tool="eraser">🧽 پاک‌کن</button>
+   <button data-tool="line">／ خط</button><button data-tool="rect">▭ مستطیل</button><button data-tool="circle">◯ دایره</button>
+   <button data-tool="arrow">➜ پیکان</button><button data-tool="text">T متن</button><button data-tool="select">⌖ انتخاب</button>
+  </div>
+  <div class="row" style="margin-top:8px"><label class="small">رنگ<input class="color" type="color" id="color" value="#17212b"></label><label class="small">ضخامت<input type="range" id="size" min="1" max="24" value="4" style="width:100%"></label></div>
+  <div class="row" style="margin-top:7px"><button id="undo">↶ بازگشت</button><button id="clear">پاک‌کردن تخته</button></div>
+ </div>
+ <div class="group">
+  <h3>ابزارهای ریاضی</h3>
+  <div class="tools">
+   <button data-insert="fraction">کسر</button><button data-insert="sqrt">√ جذر</button><button data-insert="power">توان</button>
+   <button data-insert="times">× ضرب</button><button data-insert="divide">÷ تقسیم</button><button data-insert="pi">π</button>
+   <button data-insert="numberline">محور اعداد</button><button data-insert="grid">جدول شطرنجی</button><button data-insert="clock">ساعت</button>
+   <button data-insert="ruler">خط‌کش</button><button data-insert="geometry">اشکال هندسی</button><button data-insert="abacus">چرتکه</button>
+  </div>
+ </div>
+ <div class="group">
+  <h3>آموزش فارسی</h3>
+  <div class="tools">
+   <button data-insert="alphabet">حروف الفبا</button><button data-insert="syllable">بخش‌کردن</button><button data-insert="sentence">جمله‌سازی</button>
+   <button data-insert="dictation">املا</button><button data-insert="story">داستان‌خوانی</button><button data-insert="writing">خط زمینه</button>
+  </div>
+ </div>
+ <div class="group">
+  <h3>علوم و سایر درس‌ها</h3>
+  <div class="tools">
+   <button data-insert="science">چرخه علوم</button><button data-insert="body">بدن انسان</button><button data-insert="plant">گیاه</button>
+   <button data-insert="earth">زمین</button><button data-insert="weather">آب‌وهوا</button><button data-insert="map">نقشه</button>
+   <button data-insert="timeline">خط زمان</button><button data-insert="table">جدول</button><button data-insert="checklist">فهرست</button>
+  </div>
+ </div>
+ <div class="group">
+  <h3>پایه و درس</h3>
+  <div class="row"><select id="grade"><option>پایه اول</option><option>پایه دوم</option><option>پایه سوم</option><option>پایه چهارم</option><option>پایه پنجم</option><option>پایه ششم</option></select></div>
+  <div class="tabs" id="subjects">
+   <button class="active">ریاضی</button><button>فارسی</button><button>علوم</button><button>مطالعات</button><button>قرآن</button><button>هدیه‌ها</button>
+  </div>
+  <div class="small">قالب‌های آموزشی برای استفاده در همه پایه‌ها هستند. محتوای کتاب را آموزگار روی تخته وارد می‌کند.</div>
+ </div>
+ <div class="group">
+  <h3>ابزار کلاس</h3>
+  <div class="tools">
+   <button id="micBtn">🎙 میکروفون</button><button id="camBtn">📷 دوربین</button><button id="screenBtn">🖥 اشتراک صفحه</button>
+  </div>
+  <div class="small">مجوز دوربین و میکروفون باید در مرورگر اندروید تأیید شود. اشتراک صفحه در برخی گوشی‌ها پشتیبانی نمی‌شود.</div>
+ </div>
+ <div class="group">
+  <h3>فایل و ذخیره</h3>
+  <div class="tools">
+   <button id="savePng">دانلود تصویر</button><button id="saveJson">ذخیره تخته</button><button id="loadJson">بازکردن تخته</button>
+  </div>
+  <input id="fileInput" type="file" accept="application/json" hidden>
+ </div>
+</aside>
+<main>
+ <div id="boardWrap">
+  <div class="boardbar"><strong id="boardTitle">تخته کلاس</strong><div class="row" style="flex:0 1 auto"><button id="fit">تنظیم اندازه</button><button id="fullscreen">⛶ تمام‌صفحه</button></div></div>
+  <canvas id="board" width="1600" height="900"></canvas>
+ </div>
+ <section id="participants">
+  <div class="row"><strong>اعضای کلاس</strong><span class="small" id="count">۰ از ۳۵ نفر</span></div>
+  <div id="participantList" class="small">هنوز کسی به کلاس آنلاین متصل نشده است.</div>
+  <div id="media" style="margin-top:8px"></div>
+ </section>
+ <div class="notice danger" id="serverNotice"><b>محدودیت مهم:</b> این فایل به‌تنهایی نمی‌تواند ۳۵ گوشی را به هم وصل کند. برای ارتباط واقعی صوتی/تصویری و همگام‌سازی تخته، سرور LiveKit و فایل سرور همراه این صفحه لازم است. این محدودیت امنیتی و فنی مرورگر است، نه کمبود یک دکمه جادویی.</div>
+</main>
+</div>
+<div id="toast"></div>
+<script type="module">
+import {Room,RoomEvent,Track,DataPacket_Kind} from 'https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/dist/livekit-client.esm.mjs';
+const $=id=>document.getElementById(id), canvas=$('board'),ctx=canvas.getContext('2d');
+let tool='pen',drawing=false,start=null,current=null,strokes=[],undoStack=[],room=null,localVideo=null,localAudio=false,localCam=false,screenTrack=null;
+let color='#17212b',size=4;
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3500)}
+function snapshot(){undoStack.push(canvas.toDataURL());if(undoStack.length>30)undoStack.shift()}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t))}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('color').oninput=e=>color=e.target.value;$('size').oninput=e=>size=+e.target.value;
+function pos(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function drawLine(a,b,c,w,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore()}
+function renderShape(t,a,b,c,w){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();
+ if(t==='line'||t==='arrow'){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();if(t==='arrow'){let ang=Math.atan2(b.y-a.y,b.x-a.x),len=24;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-len*Math.cos(ang-.5),b.y-len*Math.sin(ang-.5));ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-len*Math.cos(ang+.5),b.y-len*Math.sin(ang+.5));ctx.stroke()}}
+ if(t==='rect'){ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y)}
+ if(t==='circle'){let rx=Math.abs(b.x-a.x)/2,ry=Math.abs(b.y-a.y)/2;ctx.ellipse((a.x+b.x)/2,(a.y+b.y)/2,Math.max(1,rx),Math.max(1,ry),0,0,Math.PI*2);ctx.stroke()}
+ ctx.restore()}
+function redraw(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height)}
+function sendBoard(type,payload){if(room?.state==='connected'){const data=new TextEncoder().encode(JSON.stringify({type,payload}));room.localParticipant.publishData(data,{reliable:true,topic:'classboard'}).catch(()=>{})}}
+function addText(text,x,y,remote=false){ctx.save();ctx.fillStyle=color;ctx.font='34px Tahoma,Arial';ctx.textAlign='right';ctx.fillText(text,x,y);ctx.restore();if(!remote)sendBoard('text',{text,x,y,color})}
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);const p=pos(e);if(tool==='text'){let t=prompt('متن موردنظر را بنویسید:');if(t){snapshot();addText(t,p.x,p.y)}return}snapshot();drawing=true;start=p;current=p;if(tool==='pen'||tool==='highlighter'||tool==='eraser'){ctx.beginPath();ctx.moveTo(p.x,p.y)}});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);if(tool==='pen'){drawLine(current,p,color,size);sendBoard('line',{a:current,b:p,color,width:size,alpha:1})}else if(tool==='highlighter'){drawLine(current,p,color,size*4,.22);sendBoard('line',{a:current,b:p,color,width:size*4,alpha:.22})}else if(tool==='eraser'){drawLine(current,p,'white',size*5);sendBoard('line',{a:current,b:p,color:'white',width:size*5,alpha:1})}else{redraw();renderShape(tool,start,p,color,size)}current=p});
+canvas.addEventListener('pointerup',e=>{if(!drawing)return;drawing=false;const p=pos(e);if(['line','rect','circle','arrow'].includes(tool)){renderShape(tool,start,p,color,size);sendBoard('shape',{tool,a:start,b:p,color,width:size})}});
+$('undo').onclick=()=>{if(undoStack.length){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0);img.src=undoStack.pop()}};
+$('clear').onclick=()=>{if(confirm('تمام محتوای تخته پاک شود؟')){snapshot();redraw();sendBoard('clear',{})}};
+function insertTemplate(k){
+ snapshot();const templates={
+ fraction:'صورت\n────\nمخرج',sqrt:'√ ______',power:'عدد به توان ۲:  a²',times:'×',divide:'÷',pi:'π = ۳٫۱۴',numberline:'۰ ─── ۱ ─── ۲ ─── ۳ ─── ۴ ─── ۵',
+ grid:'جدول شطرنجی: خانه‌ها را رسم کنید',clock:'ساعت: عقربه ساعت و دقیقه را رسم کنید',ruler:'خط‌کش: ۰ | ۱ | ۲ | ۳ | ۴ | ۵',geometry:'مثلث   □ مربع   ◯ دایره',
+ abacus:'چرتکه: دهگان | یکان',alphabet:'الف  ب  پ  ت  ث  ج  چ  ح  خ  د  ذ  ر  ز  ژ  س  ش  ص  ض  ط  ظ  ع  غ  ف  ق  ک  گ  ل  م  ن  و  ه  ی',
+ syllable:'بخش‌کردن واژه:\nبا ـ با   |   آ ـ ب',sentence:'جمله‌سازی:\n................................',dictation:'املای آموزشی:\n................................',story:'داستان‌خوانی:\nعنوان: ............\nشخصیت‌ها: ............\nپیام داستان: ............',
+ writing:'خط زمینه:\nــــــــــــــــــــــــــــــــــــــــــــ',science:'مشاهده ← پرسش ← فرضیه ← آزمایش ← نتیجه',body:'بدن انسان: سر | تنه | دست‌ها | پاها',plant:'گیاه: ریشه ← ساقه ← برگ ← گل ← میوه',earth:'زمین: پوسته | گوشته | هسته',weather:'آب‌وهوا: دما | بارش | باد | ابر',map:'نقشه: عنوان | راهنما | جهت شمال',timeline:'گذشته ───── امروز ───── آینده',table:'موضوع | مشاهده | نتیجه\n........ | ........ | ........',checklist:'□ فعالیت اول\n□ فعالیت دوم\n□ تمرین پایانی'};
+ const t=templates[k]||k;let lines=t.split('\n');ctx.save();ctx.fillStyle='#17212b';ctx.font='38px Tahoma';ctx.textAlign='right';lines.forEach((l,i)=>ctx.fillText(l,canvas.width-70,100+i*65));ctx.restore();sendBoard('template',{text:t,x:canvas.width-70,y:100});
+}
+document.querySelectorAll('[data-insert]').forEach(b=>b.onclick=()=>insertTemplate(b.dataset.insert));
+$('subjects').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('subjects').querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('boardTitle').textContent=$('grade').value+' | '+b.textContent});
+$('grade').onchange=()=>{$('boardTitle').textContent=$('grade').value+' | '+$('subjects').querySelector('.active').textContent};
+$('fit').onclick=()=>toast('اندازه تخته با صفحه تنظیم شد.');$('fullscreen').onclick=()=>document.documentElement.requestFullscreen?.();
+$('savePng').onclick=()=>{const a=document.createElement('a');a.download='whiteboard.png';a.href=canvas.toDataURL('image/png');a.click()};
+$('saveJson').onclick=()=>{const a=document.createElement('a'),blob=new Blob([JSON.stringify({image:canvas.toDataURL(),grade:$('grade').value},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='classboard.json';a.click();URL.revokeObjectURL(a.href)};
+$('loadJson').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text()),im=new Image();im.onload=()=>{snapshot();redraw();ctx.drawImage(im,0,0,canvas.width,canvas.height)};im.src=o.image}catch{toast('فایل معتبر نیست')}};
+function updateCount(){let n=room?room.remoteParticipants.size+1:0;$('count').textContent=n+' از ۳۵ نفر'}
+function participantUI(){const list=$('participantList'),media=$('media');list.innerHTML='';media.innerHTML='';if(!room){list.textContent='هنوز کسی به کلاس آنلاین متصل نشده است.';updateCount();return}
+ const all=[room.localParticipant,...room.remoteParticipants.values()];all.forEach(p=>{let pill=document.createElement('span');pill.className='pill';pill.textContent=p.name||p.identity;list.append(pill);
+ let card=document.createElement('div');card.className='person';let nm=document.createElement('div');nm.className='name';nm.textContent=p.name||p.identity;card.append(nm);
+ if(p===room.localParticipant&&localVideo){let v=document.createElement('video');v.autoplay=true;v.muted=true;v.playsInline=true;localVideo.attach(v);card.prepend(v)}
+ else {p.trackPublications.forEach(pub=>{if(pub.track?.kind==='video'){let v=document.createElement('video');v.autoplay=true;v.playsInline=true;pub.track.attach(v);card.prepend(v)}})}
+ media.append(card)});updateCount()}
+async function join(){
+ try{const name=$('userName').value.trim()||'دانش‌آموز',roomName=$('roomName').value.trim()||'kelas-ahmad';
+ const res=await fetch('/getToken',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:roomName,name})});
+ if(!res.ok)throw new Error('سرور کلاس در دسترس نیست یا تنظیم نشده است.');
+ const cfg=await res.json();room=new Room({adaptiveStream:true,dynacast:true}); 
+ room.on(RoomEvent.ParticipantConnected,participantUI).on(RoomEvent.ParticipantDisconnected,participantUI).on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{participantUI();if(track.kind==='video'){let v=document.querySelector('.person video');if(v)track.attach(v)}}).on(RoomEvent.TrackUnsubscribed,participantUI).on(RoomEvent.DataReceived,(payload,participant,kind,topic)=>{if(topic!=='classboard')return;try{let m=JSON.parse(new TextDecoder().decode(payload));applyRemote(m)}catch{}});
+ await room.connect(cfg.url,cfg.token);await room.localParticipant.setCameraEnabled(false);await room.localParticipant.setMicrophoneEnabled(false);
+ $('joinBtn').disabled=true;$('leaveBtn').disabled=false;$('connectionStatus').textContent='متصل به کلاس: '+roomName; $('serverNotice').style.display='none';participantUI();toast('به کلاس وارد شدید. برای فعال‌کردن دوربین و میکروفون دکمه‌ها را بزنید.');
+ }catch(e){toast(e.message||'اتصال برقرار نشد');console.error(e)}
+}
+function applyRemote(m){let p=m.payload||{};if(m.type==='line')drawLine(p.a,p.b,p.color,p.width,p.alpha);if(m.type==='shape')renderShape(p.tool,p.a,p.b,p.color,p.width);if(m.type==='text'||m.type==='template'){ctx.save();ctx.fillStyle=p.color||'#17212b';ctx.font='34px Tahoma';ctx.textAlign='right';(p.text||'').split('\n').forEach((l,i)=>ctx.fillText(l,p.x,p.y+i*60));ctx.restore()}if(m.type==='clear')redraw()}
+$('joinBtn').onclick=join;
+$('leaveBtn').onclick=async()=>{if(room){await room.disconnect();room=null}localVideo=null;localAudio=false;localCam=false;$('joinBtn').disabled=false;$('leaveBtn').disabled=true;$('connectionStatus').textContent='از کلاس خارج شدید';participantUI()};
+$('micBtn').onclick=async()=>{if(!room)return toast('ابتدا وارد کلاس آنلاین شوید');localAudio=!localAudio;await room.localParticipant.setMicrophoneEnabled(localAudio);$('micBtn').classList.toggle('active',localAudio);toast(localAudio?'میکروفون روشن شد':'میکروفون خاموش شد')};
+$('camBtn').onclick=async()=>{if(!room)return toast('ابتدا وارد کلاس آنلاین شوید');localCam=!localCam;await room.localParticipant.setCameraEnabled(localCam);$('camBtn').classList.toggle('active',localCam);localVideo=room.localParticipant.getTrackPublication(Track.Source.Camera)?.track||null;participantUI();toast(localCam?'دوربین روشن شد':'دوربین خاموش شد')};
+$('screenBtn').onclick=async()=>{if(!room)return toast('ابتدا وارد کلاس آنلاین شوید');try{if(!screenTrack){await room.localParticipant.setScreenShareEnabled(true);screenTrack=true}else{await room.localParticipant.setScreenShareEnabled(false);screenTrack=null}}catch{toast('اشتراک صفحه در این دستگاه پشتیبانی نشد')}};
+redraw();participantUI();
+</script>
+</body></html>
