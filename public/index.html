@@ -1,12 +1,135 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>کلاس آنلاین</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کلاس آنلاین و تخته هوشمند</title>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<style>
+:root{--navy:#17324d;--blue:#2878c7;--light:#eef5fb;--line:#d7e1ea;--ink:#243447}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}.status{font-size:13px;background:#ffffff20;padding:7px 10px;border-radius:20px}
+.joinbar{background:white;padding:12px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+input,select,button{font:inherit;border:1px solid #cbd6e0;border-radius:8px;padding:9px;background:white;color:var(--ink)}
+button{cursor:pointer;background:var(--blue);color:white;border:0}button.secondary{background:#e8eef5;color:#243447;border:1px solid #cbd6e0}button:disabled{opacity:.5;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:180px minmax(0,1fr) 180px;grid-template-rows:auto minmax(400px,1fr);gap:10px;padding:10px;max-width:1600px;margin:auto}
+.subject{background:white;border:1px solid var(--line);border-radius:12px;padding:10px}.subject h3{margin:0 0 8px;font-size:15px}.science{grid-column:1/4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.science h3{margin:0 8px 0 0}.panel-tools{display:flex;flex-direction:column;gap:7px}.panel-tools button{width:100%;background:#f0f6fc;color:#244b70;border:1px solid #d6e5f3;text-align:right}
+.board-wrap{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.toolbar{padding:9px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);align-items:center}.toolbar button{padding:8px 10px}.toolbar button.active{background:#174d80}.toolbar input[type=color]{width:42px;height:36px;padding:2px}.toolbar input[type=range]{width:90px;padding:0}
+.canvas-area{position:relative;flex:1;min-height:380px;background:white;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}
+.bottom{padding:8px 10px;border-top:1px solid var(--line);font-size:12px;color:#607286;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.side-title{font-weight:bold;margin-bottom:8px}.people{font-size:13px;line-height:1.9;overflow-wrap:anywhere}.hint{font-size:12px;color:#63758a;line-height:1.8}
+@media(max-width:800px){.layout{grid-template-columns:1fr;grid-template-rows:auto minmax(420px,60vh) auto auto}.science{grid-column:1}.leftpanel{order:3}.rightpanel{order:4}.board-wrap{order:2}.science{order:1}.panel-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.canvas-area{min-height:360px}}
+</style>
 </head>
 <body>
-  <h1>کلاس آنلاین من</h1>
-  <p>تخته وایت‌برد آماده است.</p>
+<header><h1>تخته وایت‌برد هوشمند کلاس</h1><span class="status" id="connectionStatus">هنوز وارد کلاس نشده‌اید</span></header>
+<section class="joinbar">
+<input id="studentName" placeholder="نام و نام خانوادگی" maxlength="60">
+<input id="roomName" placeholder="نام کلاس" value="kelas-1" maxlength="40">
+<button id="joinBtn">ورود به کلاس آنلاین</button>
+<button id="leaveBtn" class="secondary" disabled>خروج از کلاس</button>
+<button id="micBtn" class="secondary" disabled>روشن/خاموش کردن میکروفون</button>
+<button id="camBtn" class="secondary" disabled>روشن/خاموش کردن دوربین</button>
+</section>
+<main class="layout">
+<section class="subject science">
+<h3>علوم</h3>
+<button class="secondary" onclick="insertText('علوم')">علوم</button>
+<button class="secondary" onclick="insertText('مشاهده و آزمایش')">مشاهده و آزمایش</button>
+<button class="secondary" onclick="insertText('زمین')">زمین</button>
+<span class="hint">موضوع درس را انتخاب کنید.</span>
+</section>
+<aside class="subject leftpanel">
+<div class="side-title">فارسی</div>
+<div class="panel-tools">
+<button onclick="insertText('الفبا')">الفبا</button><button onclick="insertText('کلمه‌سازی')">کلمه‌سازی</button>
+<button onclick="insertText('بابا')">بابا</button><button onclick="insertText('آب')">آب</button>
+<button onclick="insertText('باد')">باد</button>
+</div>
+<p class="hint">با انتخاب هر مورد، متن آن روی تخته قرار می‌گیرد.</p>
+</aside>
+<section class="board-wrap">
+<div class="toolbar">
+<button id="penBtn" class="active">✏️ قلم</button><button id="eraserBtn" class="secondary">پاک‌کن</button>
+<button id="lineBtn" class="secondary">خط</button><button id="textBtn" class="secondary">نوشتن متن</button>
+<button id="clearBtn" class="secondary">پاک‌کردن تخته</button>
+<label>رنگ <input type="color" id="color" value="#172b4d"></label>
+<label>ضخامت <input type="range" id="width" min="1" max="18" value="3"></label>
+<button id="undoBtn" class="secondary">بازگشت</button>
+</div>
+<div class="canvas-area"><canvas id="board"></canvas></div>
+<div class="bottom"><span>برای نوشتن با انگشت یا قلم، روی تخته بکشید.</span><span id="participantCount">اعضای متصل: ۰</span></div>
+</section>
+<aside class="subject rightpanel">
+<div class="side-title">ریاضی</div>
+<div class="panel-tools">
+<button onclick="insertText('＋')">جمع +</button><button onclick="insertText('−')">تفریق −</button>
+<button onclick="insertText('×')">ضرب ×</button><button onclick="insertText('÷')">تقسیم ÷</button>
+<button onclick="insertText('＝')">مساوی =</button><button onclick="insertText('½')">کسر ½</button>
+<button onclick="insertText('⅓')">کسر ⅓</button><button onclick="insertText('¼')">کسر ¼</button>
+<button onclick="insertText('۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹')">اعداد فارسی</button>
+</div>
+</aside>
+</main>
+<section class="subject" style="margin:0 10px 12px">
+<div class="side-title">اعضای کلاس</div><div id="people" class="people">هنوز کسی وارد نشده است.</div>
+<p class="hint">برای ورود همه دانش‌آموزان باید همین نشانی سایت و نام یکسان کلاس را وارد کنند. اتصال زنده به تنظیمات سرور و LiveKit نیاز دارد.</p>
+</section>
+<script>
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+let tool='pen',drawing=false,start=null,last=null,undoStack=[],room=null,localTrackState={mic:false,cam:false};
+let strokes=[];
+function resizeCanvas(){
+ const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;old.getContext('2d').drawImage(canvas,0,0);
+ canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,r.width,r.height);
+}
+new ResizeObserver(resizeCanvas).observe(canvas.parentElement);setTimeout(resizeCanvas,100);
+function saveUndo(){undoStack.push(canvas.toDataURL());if(undoStack.length>30)undoStack.shift()}
+function redraw(){ctx.clearRect(0,0,canvas.width,canvas.height);strokes.forEach(s=>drawStroke(s))}
+function drawStroke(s){ctx.save();ctx.strokeStyle=s.color;ctx.lineWidth=s.width;ctx.lineCap='round';ctx.lineJoin='round';if(s.tool==='eraser')ctx.globalCompositeOperation='destination-out';ctx.beginPath();s.points.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.stroke();ctx.restore()}
+function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function setTool(t){tool=t;['penBtn','eraserBtn','lineBtn','textBtn'].forEach(id=>document.getElementById(id)?.classList.remove('active'));const id={pen:'penBtn',eraser:'eraserBtn',line:'lineBtn',text:'textBtn'}[t];if(id)document.getElementById(id).classList.add('active')}
+['penBtn','eraserBtn','lineBtn','textBtn'].forEach((id)=>document.getElementById(id).addEventListener('click',()=>setTool(({penBtn:'pen',eraserBtn:'eraser',lineBtn:'line',textBtn:'text'})[id])));
+canvas.addEventListener('pointerdown',e=>{if(tool==='text'){const p=point(e),t=prompt('متن مورد نظر را بنویسید:');if(t){saveUndo();ctx.fillStyle=document.getElementById('color').value;ctx.font='24px Tahoma';ctx.fillText(t,p.x,p.y);sendBoard({type:'text',x:p.x,y:p.y,text:t,color:ctx.fillStyle});}return;}drawing=true;start=point(e);last=start;saveUndo();canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e),color=document.getElementById('color').value,width=+document.getElementById('width').value;
+ if(tool==='line'){redraw();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(p.x,p.y);ctx.stroke();}
+ else{const s={tool,color,width,points:[last,p]};drawStroke(s);last=p;}
+});
+canvas.addEventListener('pointerup',e=>{if(!drawing)return;drawing=false;const end=point(e),color=document.getElementById('color').value,width=+document.getElementById('width').value;
+ if(tool==='line'){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(end.x,end.y);ctx.stroke();}
+ const item={type:'stroke',tool,color,width,points:tool==='line'?[start,end]:[start,end]};sendBoard(item);});
+document.getElementById('undoBtn').onclick=()=>{const data=undoStack.pop();if(data){const im=new Image();im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width/(devicePixelRatio||1),canvas.height/(devicePixelRatio||1))};im.src=data}};
+document.getElementById('clearBtn').onclick=()=>{if(confirm('تمام محتوای تخته پاک شود؟')){saveUndo();ctx.clearRect(0,0,canvas.width,canvas.height);sendBoard({type:'clear'});}};
+function insertText(t){const x=30,y=45+Math.random()*80;ctx.fillStyle=document.getElementById('color').value;ctx.font='28px Tahoma';ctx.fillText(t,x,y);sendBoard({type:'text',x,y,text:t,color:ctx.fillStyle});}
+window.insertText=insertText;
+function sendBoard(data){if(!room||!window.LivekitClient)return;try{const enc=new TextEncoder().encode(JSON.stringify(data));room.localParticipant.publishData(enc,{reliable:true,topic:'whiteboard'});}catch(e){console.log(e)}}
+function applyRemote(data){try{const d=JSON.parse(new TextDecoder().decode(data));if(d.type==='clear'){ctx.clearRect(0,0,canvas.width,canvas.height)}else if(d.type==='text'){ctx.fillStyle=d.color||'#172b4d';ctx.font='24px Tahoma';ctx.fillText(d.text,d.x,d.y)}else if(d.type==='stroke'){drawStroke(d)}}catch(e){console.log(e)}}
+function updatePeople(){if(!room)return;const names=[room.localParticipant.name||document.getElementById('studentName').value,...Array.from(room.remoteParticipants.values()).map(p=>p.name||p.identity)];document.getElementById('people').textContent=names.join('، ');document.getElementById('participantCount').textContent='اعضای متصل: '+names.length;document.getElementById('connectionStatus').textContent='متصل به کلاس';}
+document.getElementById('joinBtn').onclick=async()=>{
+ const name=document.getElementById('studentName').value.trim(),roomName=document.getElementById('roomName').value.trim();
+ if(!name||!roomName){alert('نام و نام کلاس را وارد کنید.');return}
+ if(!window.LivekitClient){alert('کتابخانه ارتباط زنده بارگذاری نشده است. اتصال اینترنت را بررسی کنید.');return}
+ const btn=document.getElementById('joinBtn');btn.disabled=true;
+ try{
+  const response=await fetch('/getToken',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:roomName,name})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'دریافت مجوز ورود ناموفق بود.');
+  room=new LivekitClient.Room();
+  room.on(LivekitClient.RoomEvent.DataReceived,(payload,participant,kind,topic)=>{if(topic==='whiteboard')applyRemote(payload)});
+  room.on(LivekitClient.RoomEvent.ParticipantConnected,updatePeople);
+  room.on(LivekitClient.RoomEvent.ParticipantDisconnected,updatePeople);
+  await room.connect(result.url,result.token);
+  document.getElementById('leaveBtn').disabled=false;document.getElementById('micBtn').disabled=false;document.getElementById('camBtn').disabled=false;updatePeople();
+ }catch(e){alert('ورود انجام نشد: '+e.message);document.getElementById('connectionStatus').textContent='خطا در اتصال';}
+ finally{btn.disabled=false}
+};
+document.getElementById('leaveBtn').onclick=async()=>{if(room){await room.disconnect();room=null;}document.getElementById('leaveBtn').disabled=true;document.getElementById('micBtn').disabled=true;document.getElementById('camBtn').disabled=true;document.getElementById('people').textContent='از کلاس خارج شده‌اید.';document.getElementById('participantCount').textContent='اعضای متصل: ۰';document.getElementById('connectionStatus').textContent='قطع اتصال';};
+document.getElementById('micBtn').onclick=async()=>{if(!room)return;try{localTrackState.mic=!localTrackState.mic;await room.localParticipant.setMicrophoneEnabled(localTrackState.mic);document.getElementById('micBtn').textContent=localTrackState.mic?'خاموش کردن میکروفون':'روشن کردن میکروفون'}catch(e){alert('دسترسی میکروفون ممکن نیست: '+e.message)}};
+document.getElementById('camBtn').onclick=async()=>{if(!room)return;try{localTrackState.cam=!localTrackState.cam;await room.localParticipant.setCameraEnabled(localTrackState.cam);document.getElementById('camBtn').textContent=localTrackState.cam?'خاموش کردن دوربین':'روشن کردن دوربین'}catch(e){alert('دسترسی دوربین ممکن نیست: '+e.message)}};
+</script>
 </body>
 </html>
